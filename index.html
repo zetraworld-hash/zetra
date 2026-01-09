@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ZETRA Customs AI - Kuwait Bayan System</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+            min-height: 100vh;
+            color: white;
+        }
+
+        .header {
+            background: rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(59, 130, 246, 0.3);
+            padding: 1.5rem;
+        }
+
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 2rem;
+            background: linear-gradient(to right, #60a5fa, #67e8f9);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .logo p {
+            color: #93c5fd;
+            font-size: 0.875rem;
+            margin-top: 0.25rem;
+        }
+
+        .free-badge {
+            background: rgba(34, 197, 94, 0.2);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 0.5rem 1rem;
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .free-badge span {
+            color: #86efac;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        .info-banner {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 1rem;
+        }
+
+        .info-banner p {
+            color: #bfdbfe;
+            font-size: 0.875rem;
+            line-height: 1.5;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 1rem;
+            padding: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .upload-zone {
+            border: 2px dashed rgba(59, 130, 246, 0.3);
+            border-radius: 0.75rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            background: rgba(59, 130, 246, 0.05);
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 1rem;
+        }
+
+        .upload-zone:hover {
+            border-color: rgba(59, 130, 246, 0.6);
+            background: rgba(59, 130, 246, 0.1);
+        }
+
+        .upload-zone.dragover {
+            border-color: #60a5fa;
+            background: rgba(59, 130, 246, 0.2);
+        }
+
+        #preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+        }
+
+        .file-info {
+            background: rgba(34, 197, 94, 0.1);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        .file-info.show {
+            display: block;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 0.875rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(to right, #2563eb, #0891b2);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(to right, #1d4ed8, #0e7490);
+            transform: translateY(-1px);
+            box-shadow: 0 10px 25px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-primary:disabled {
+            background: #374151;
+            cursor: not-allowed;
+            opacity: 0.6;
+        }
+
+        .btn-success {
+            background: #059669;
+            color: white;
+            width: auto;
+            padding: 0.5rem 1rem;
+            font-size: 0.875rem;
+        }
+
+        .btn-success:hover {
+            background: #047857;
+        }
+
+        .error {
+            background: rgba(239, 68, 68, 0.1);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            padding: 0.75rem;
+            border-radius: 0.5rem;
+            color: #fca5a5;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            display: none;
+        }
+
+        .error.show {
+            display: block;
+        }
+
+        .loader {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .results-area {
+            display: none;
+        }
+
+        .results-area.show {
+            display: block;
+        }
+
+        .summary-grid {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            border-radius: 0.75rem;
+            padding: 1rem;
+            margin-bottom: 1.5rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .summary-item {
+            font-size: 0.875rem;
+        }
+
+        .summary-label {
+            color: #93c5fd;
+        }
+
+        .summary-value {
+            font-weight: 600;
+            margin-left: 0.5rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.75rem 0.5rem;
+            color: #93c5fd;
+            font-weight: 600;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        td {
+            padding: 0.75rem 0.5rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .arabic {
+            color: #67e8f9;
+            direction: rtl;
+        }
+
+        .hs-code {
+            font-family: 'Courier New', monospace;
+            color: #93c5fd;
+            font-size: 0.75rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        @media (max-width: 768px) {
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .feature-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 0.75rem;
+            padding: 1rem;
+        }
+
+        .feature-title {
+            font-weight: 600;
+            color: #67e8f9;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-desc {
+            font-size: 0.875rem;
+            color: #bfdbfe;
+        }
+
+        .footer {
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(0, 0, 0, 0.2);
+            padding: 2rem 1rem;
+            margin-top: 3rem;
+            text-align: center;
+        }
+
+        .footer p {
+            color: #93c5fd;
+            font-size: 0.875rem;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 3rem 1rem;
+            color: rgba(147, 197, 253, 0.6);
+        }
+
+        .empty-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            opacity: 0.3;
+        }
+
+        #fileInput {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="header-content">
+            <div class="logo">
+                <h1>ZETRA Customs AI</h1>
+                <p>Kuwait Bayan (MicroClear) System Expert</p>
+            </div>
+            <div class="free-badge">
+                <span>✓</span>
+                <span>100% Free Forever</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="info-banner">
+            <div>ℹ️</div>
+            <div>
+                <p><strong>How it works:</strong> Upload your commercial invoice (any currency), and ZETRA AI will automatically extract items, translate to Arabic customs terminology, assign 12-digit HS codes, and calculate CIF values + 5% duties in KWD.</p>
+            </div>
+        </div>
+
+        <div class="main-grid">
+            <!-- Upload Section -->
+            <div class="card">
+                <h2 class="card-title">
+                    📤 Upload Invoice
+                </h2>
+
+                <div class="upload-zone" id="uploadZone">
+                    <div id="uploadContent">
+                        <div style="font-size: 3rem; margin-bottom: 1rem;">📄</div>
+                        <p style="color: #bfdbfe; margin-bottom: 0.5rem;">Click or drag to upload invoice</p>
+                        <p style="color: rgba(147, 197, 253, 0.6); font-size: 0.875rem;">JPG, PNG accepted</p>
+                    </div>
+                    <img id="preview" style="display: none;">
+                </div>
+
+                <input type="file" id="fileInput" accept="image/*">
+
+                <div class="file-info" id="fileInfo">
+                    <span>✓ File uploaded successfully</span>
+                </div>
+
+                <button class="btn btn-primary" id="processBtn" disabled>
+                    <span id="btnText">📄 Process Invoice</span>
+                </button>
+
+                <div class="error" id="errorMsg"></div>
+            </div>
+
+            <!-- Results Section -->
+            <div class="card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <h2 class="card-title" style="margin: 0;">
+                        📊 Bayan Data Output
+                    </h2>
+                    <button class="btn btn-success" id="exportBtn" style="display: none;">
+                        💾 Export CSV
+                    </button>
+                </div>
+
+                <div id="emptyState" class="empty-state">
+                    <div class="empty-icon">📄</div>
+                    <p>Upload and process an invoice to see results</p>
+                </div>
+
+                <div class="results-area" id="resultsArea">
+                    <div class="summary-grid" id="summary"></div>
+                    <div style="overflow-x: auto;">
+                        <table id="resultsTable">
+                            <thead>
+                                <tr>
+                                    <th>Item</th>
+                                    <th>Arabic</th>
+                                    <th>HS Code</th>
+                                    <th style="text-align: right;">Price (KWD)</th>
+                                    <th style="text-align: right;">Duty 5%</th>
+                                </tr>
+                            </thead>
+                            <tbody id="resultsBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Features -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-title">🎯 Accurate HS Codes</div>
+                <div class="feature-desc">12-digit Kuwait-specific tariff codes updated for 2026</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">🌐 Multi-Currency</div>
+                <div class="feature-desc">Automatic conversion from USD, CNY, EUR, GBP, SAR, AED to KWD</div>
+            </div>
+            <div class="feature-card">
+                <div class="feature-title">⚡ Instant Processing</div>
+                <div class="feature-desc">AI-powered extraction and calculation in seconds</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer">
+        <p>ZETRA Customs AI © 2026 | Built for Kuwait Customs Clearance | Always verify data with official customs authorities</p>
+    </div>
+
+    <script>
+        const currencyRates = {
+            USD: 0.31,
+            CNY: 0.043,
+            EUR: 0.33,
+            GBP: 0.39,
+            SAR: 0.083,
+            AED: 0.084
+        };
+
+        let currentFile = null;
+
+        // Upload Zone
+        const uploadZone = document.getElementById('uploadZone');
+        const fileInput = document.getElementById('fileInput');
+        const preview = document.getElementById('preview');
+        const uploadContent = document.getElementById('uploadContent');
+        const fileInfo = document.getElementById('fileInfo');
+        const processBtn = document.getElementById('processBtn');
+        const errorMsg = document.getElementById('errorMsg');
+
+        uploadZone.addEventListener('click', () => fileInput.click());
+
+        uploadZone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadZone.classList.add('dragover');
+        });
+
+        uploadZone.addEventListener('dragleave', () => {
+            uploadZone.classList.remove('dragover');
+        });
+
+        uploadZone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadZone.classList.remove('dragover');
+            const files = e.dataTransfer.files;
+            if (files.length > 0) {
+                handleFile(files[0]);
+            }
+        });
+
+        fileInput.addEventListener('change', (e) => {
+            if (e.target.files.length > 0) {
+                handleFile(e.target.files[0]);
+            }
+        });
+
+        function handleFile(file) {
+            if (!file.type.startsWith('image/')) {
+                showError('Please upload a valid image file (JPG, PNG)');
+                return;
+            }
+
+            currentFile = file;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                preview.src = e.target.result;
+                preview.style.display = 'block';
+                uploadContent.style.display = 'none';
+                fileInfo.classList.add('show');
+                processBtn.disabled = false;
+                errorMsg.classList.remove('show');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function showError(message) {
+            errorMsg.textContent = message;
+            errorMsg.classList.add('show');
+        }
+
+        // Process Invoice
+        processBtn.addEventListener('click', processInvoice);
+
+        async function processInvoice() {
+            if (!currentFile) {
+                showError('Please upload an invoice first');
+                return;
+            }
+
+            const btnText = document.getElementById('btnText');
+            btnText.innerHTML = '<span class="loader"></span> Processing Invoice...';
+            processBtn.disabled = true;
+            errorMsg.classList.remove('show');
+
+            try {
+                const base64Data = await fileToBase64(currentFile);
+
+                const response = await fetch('https://api.anthropic.com/v1/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        model: 'claude-sonnet-4-20250514',
+                        max_tokens: 4000,
+                        messages: [{
+                            role: 'user',
+                            content: [
+                                {
+                                    type: 'image',
+                                    source: {
+                                        type: 'base64',
+                                        media_type: currentFile.type,
+                                        data: base64Data
+                                    }
+                                },
+                                {
+                                    type: 'text',
+                                    text: `You are the ZETRA Customs AI Expert specializing in Kuwait Customs (Bayan/MicroClear system).
+
+Analyze this commercial invoice and extract ALL items. For each item provide:
+
+1. Item Name (English) - exact product description
+2. Arabic Trade Name - the official Arabic name used by Kuwait Customs (not literal translation)
+3. 12-Digit HS Code - Kuwaiti Tariff code (2026 classification)
+4. Unit Price - in original currency
+5. Quantity
+6. Total Price - in original currency
+
+Important rules:
+- Extract EVERY line item from the invoice
+- Use proper Kuwait Customs Arabic terminology
+- Provide accurate 12-digit HS codes for Kuwait
+- If shipping/insurance costs are listed separately, note them
+- Identify the invoice currency (USD, CNY, EUR, etc.)
+
+Return your response as a JSON object with this structure:
+{
+  "currency": "USD",
+  "items": [
+    {
+      "itemEnglish": "Product name",
+      "itemArabic": "الاسم العربي",
+      "hsCode": "123456789012",
+      "unitPrice": 10.50,
+      "quantity": 100,
+      "totalPrice": 1050.00,
+      "notes": "any special notes"
+    }
+  ],
+  "shippingCost": 0,
+  "insuranceCost": 0,
+  "additionalCharges": 0
+}
+
+Respond ONLY with valid JSON, no other text.`
+                                }
+                            ]
+                        }]
+                    })
+                });
+
+                const data = await response.json();
+                const content = data.content[0].text;
+                
+                let jsonStr = content;
+                if (content.includes('```json')) {
+                    jsonStr = content.split('```json')[1].split('```')[0].trim();
+                } else if (content.includes('```')) {
+                    jsonStr = content.split('```')[1].split('```')[0].trim();
+                }
+
+                const parsed = JSON.parse(jsonStr);
+                displayResults(parsed);
+
+            } catch (err) {
+                console.error('Processing error:', err);
+                showError('Failed to process invoice. Please ensure the image is clear and contains a valid invoice.');
+            } finally {
+                btnText.innerHTML = '📄 Process Invoice';
+                processBtn.disabled = false;
+            }
+        }
+
+        function fileToBase64(file) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => resolve(reader.result.split(',')[1]);
+                reader.onerror = reject;
+                reader.readAsDataURL(file)
